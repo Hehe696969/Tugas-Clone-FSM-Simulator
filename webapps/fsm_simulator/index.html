@@ -1,259 +1,326 @@
-<html>
-
-<head>
+<!doctype html>
+<html lang="id">
+  <head>
     <meta charset="utf-8" />
     <meta name="author" content="Ivan Zuzak, Vedrana Jankovic" />
-    <meta name="keywords"
-        content="fsm, finite-state machine, regex, regular expression, simulation, software, graphviz" />
-    <meta name="description"
-        content="FSM simulator is a Web application for step-by-step visual simulation of finite state machines which are defined with regular expressions." />
-    <meta name="viewport" content="width=device-width" />
+    <meta
+      name="keywords"
+      content="fsm, finite-state machine, regex, regular expression, simulation, graphviz"
+    />
+    <meta
+      name="description"
+      content="Interactive Finite State Machine Simulator"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>FSM Simulator</title>
+    <title>FSM Simulator Modern</title>
 
-    <link rel="stylesheet"
-        href="https://netdna.bootstrapcdn.com/twitter-bootstrap/2.2.2/css/bootstrap-combined.min.css" />
+    <link
+      rel="stylesheet"
+      href="https://netdna.bootstrapcdn.com/twitter-bootstrap/2.2.2/css/bootstrap-combined.min.css"
+    />
     <link rel="stylesheet" href="styles/fsm_simulator.css" />
-</head>
+  </head>
 
-<body>
-    <div class="header">
-        <div class="container">
-            <h1>FSM simulator</h1>
-
-            <p>
-                Visually simulate your DFAs, NFAs and ε-NFAs <br>
-                one input symbol at a time!
-            </p>
-        </div>
-    </div>
-
-    <div class="content">
-        <div class="container controls">
-            <div class="row-fluid">
-                <div class="span6 column">
-                    <h3> &#x2460; Create automaton </h3>
-
-                    <ul class="nav nav-tabs">
-                        <li id="regexinput" class="active"><a href="#tab1" data-toggle="tab">Input regex</a></li>
-                        <li id="fsminput"><a href="#tab2" data-toggle="tab">Input automaton</a></li>
-                    </ul>
-
-                    <div class="tab-content">
-                        <div class="tab-pane active" id="tab1">
-                            <div class="instructions">
-                                <p>
-                                    Enter a regular expression into the input field below or click <strong>Generate
-                                        random regex</strong> to have the app generate a simple regex randomly for you.
-                                    Next, click <strong>Create automaton</strong> to create a FSM for the defined regex
-                                    and display its transition graph.
-                                </p>
-                                <p>
-                                    A valid regex consists of alphanumeric characters representing the set of input
-                                    symbols (e.g. <code>a</code>, <code>B</code>, <code>9</code>), the <code>$</code>
-                                    character representing the empty string, the choice operator <code>+</code>, the
-                                    Kleene operator <code>*</code>, and parentheses <code>(</code> and <code>)</code>.
-                                    An example of a valid regex is: <code>(a+B)*(c9+$)+$</code>.
-                                </p>
-                            </div>
-
-                            <p>
-                                <button id="generateRegex" class="btn">Generate random regex</button>
-                            </p>
-
-                            <p>
-                            <div class="control-group">
-                                <input id="regex" type="text" class="input-block-level" placeholder="or write your own"
-                                    spellcheck="false">
-                            </div>
-                            </p>
-
-                            <p>
-                            <div class="control-group">
-                                <label for="automatonType">Select generated FSM type: </label>
-                                <select id="automatonType">
-                                    <option value="eNFA" default="true">eNFA</option>
-                                    <option value="NFA">NFA</option>
-                                    <option value="DFA">DFA</option>
-                                </select>
-                            </div>
-                            </p>
-                        </div>
-                        <div class="tab-pane" id="tab2">
-                            <div class="instructions">
-                                <p>
-                                    Enter a FSM into the input field below or click <strong>Generate random
-                                        DFA/NFA/eNFA</strong> to have the app generate a simple FSM randomly for you.
-                                    Next, click <strong>Create automaton</strong> to display the FSM's transition graph.
-                                </p>
-                                <p>
-                                    A valid FSM definition contains a list of states, symbols and transitions, the
-                                    initial state and the accepting states. States and symbols are alphanumeric
-                                    character strings and can not overlap. Transitions have the format:
-                                    <code>stateA:symbol>stateB,stateC</code>. The <code>$</code> character is used to
-                                    represent the empty string symbol (epsilon) but should not be listed in the
-                                    alphabet. Generate a FSM to see a valid example.
-                                </p>
-                            </div>
-
-                            <p>
-                                <button id="generateDFA" class="btn">Generate random DFA</button>
-                                <button id="generateNFA" class="btn">Generate random NFA</button>
-                                <button id="generateENFA" class="btn">Generate random eNFA</button>
-                            </p>
-                            <p>
-                                <textarea id="fsm" class="input-block-level" type="text" placeholder="or write your own"
-                                    spellcheck="false"></textarea>
-                            </p>
-                        </div>
-                    </div>
-
-                    <p id="fsmError" class="text-error">
-                    </p>
-
-                    <p>
-                        <button id="createAutomaton" class="btn" disabled>Create automaton</button>
-                    </p>
-
-                </div>
-
-                <div class="span6 column">
-                    <h3> &#x2461; Simulate automaton </h3>
-
-                    <div class="instructions">
-                        <p>
-                            Enter a sequence of input symbols into the input field below or click <strong>Random
-                                string</strong>, <strong>Acceptable string</strong> and <strong>Unacceptable
-                                string</strong> to have the app generate random acceptable and unacceptable sequences
-                            for you.
-                        </p>
-                        <p>
-                            Click <strong>Read next</strong> to have the FSM consume the next input symbol in the
-                            sequence and <strong>Read all</strong> to consume all remaining input symbols.
-                            Click <strong>Step backward</strong> to go back one symbol and <strong>Reset</strong> to
-                            reset the FSM and go back to the beginning of the input sequence.
-                        </p>
-                        <p>
-                            The input field highlights the input symbol that will be read next.
-                        </p>
-                    </div>
-
-                    <p>
-                        <button id="generateRandomString" class="btn" disabled> Random string </button>
-                        <button id="generateRandomAcceptableString" class="btn" disabled> Acceptable string </button>
-                        <button id="generateRandomUnacceptableString" class="btn" disabled> Unacceptable string
-                        </button>
-                    </p>
-
-                    <p>
-                    <div class="control-group">
-                        <input id="inputString" type="text" class="input-block-level" placeholder="See if this fits"
-                            disabled spellcheck="false">
-                    </div>
-                    </p>
-
-                    <p>
-                        <button id="startStop" class="btn" disabled>
-                            Start
-                        </button>
-                        <button id="inputFirst" class="btn" disabled>
-                            <i class="icon-fast-backward"></i>
-                            Reset
-                        </button>
-                        <button id="inputPrevious" class="btn" disabled>
-                            <i class="icon-backward"></i>
-                            Step backward
-                        </button>
-                        <button id="inputNext" class="btn" disabled>
-                            <i class="icon-forward"></i>
-                            Read next
-                        </button>
-                        <button id="inputLast" class="btn" disabled>
-                            <i class="icon-fast-forward"></i>
-                            Read all
-                        </button>
-                    </p>
-
-                    <p id="inputError" class="text-error">
-                    </p>
-
-                </div>
+  <body>
+    <div class="app-wrapper">
+      <header class="app-header">
+        <div class="header-content">
+          <div class="brand">
+            <div class="brand-icon">FSM</div>
+            <div>
+              <h1>FSM Simulator</h1>
+              <p>Finite State Machine Visualizer</p>
             </div>
+          </div>
 
-            <hr />
+          <div class="header-description">
+            Simulasikan DFA, NFA, dan ε-NFA secara interaktif. Amati perpindahan
+            state untuk setiap simbol input.
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <div class="row-fluid main-panels">
+          <section class="span6 column">
+            <div class="panel">
+              <div class="panel-heading">
+                <div class="section-number">01</div>
+                <div>
+                  <h2>Create Automaton</h2>
+                  <p>Buat mesin hingga menjadi graph.</p>
+                </div>
+              </div>
+
+              <ul class="nav nav-tabs">
+                <li id="regexinput" class="active">
+                  <a href="#tab1" data-toggle="tab">Regular Expression</a>
+                </li>
+                <li id="fsminput">
+                  <a href="#tab2" data-toggle="tab">FSM Definition</a>
+                </li>
+              </ul>
+
+              <div class="tab-content">
+                <div class="tab-pane active" id="tab1">
+                  <div class="instructions">
+                    <p>
+                      Masukkan regular expression atau buat contoh secara acak.
+                      Kemudian pilih jenis FSM dan klik Create Automaton.
+                    </p>
+
+                    <p>
+                      Operator yang didukung: simbol alfanumerik,
+                      <code>$</code> untuk string kosong, <code>+</code> untuk
+                      pilihan, <code>*</code> untuk Kleene star, serta tanda
+                      kurung.
+                    </p>
+                  </div>
+
+                  <button id="generateRegex" class="btn">
+                    Generate Random Regex
+                  </button>
+
+                  <div class="control-group">
+                    <label for="regex">Regular Expression</label>
+                    <input
+                      id="regex"
+                      type="text"
+                      class="input-block-level"
+                      placeholder="Contoh: (a+b)*"
+                      spellcheck="false"
+                    />
+                  </div>
+
+                  <div class="control-group">
+                    <label for="automatonType">Generated FSM Type</label>
+                    <select id="automatonType">
+                      <option value="eNFA" selected>eNFA</option>
+                      <option value="NFA">NFA</option>
+                      <option value="DFA">DFA</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="tab-pane" id="tab2">
+                  <div class="instructions">
+                    <p>
+                      Masukkan definisi FSM secara manual atau gunakan tombol
+                      generator untuk membuat contoh secara otomatis.
+                    </p>
+
+                    <p>
+                      Definisi FSM memuat daftar state, alphabet, initial state,
+                      final state, dan transisi. Format transisi:
+                      <code>stateA:symbol>stateB</code>.
+                    </p>
+                  </div>
+
+                  <div class="generator-buttons">
+                    <button id="generateDFA" class="btn">Generate DFA</button>
+
+                    <button id="generateNFA" class="btn">Generate NFA</button>
+
+                    <button id="generateENFA" class="btn">Generate eNFA</button>
+                  </div>
+
+                  <div class="control-group">
+                    <label for="fsm">FSM Definition</label>
+                    <textarea
+                      id="fsm"
+                      class="input-block-level"
+                      placeholder="Masukkan definisi FSM di sini..."
+                      spellcheck="false"
+                    ></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <p id="fsmError" class="text-error"></p>
+
+              <button id="createAutomaton" class="btn btn-primary" disabled>
+                Create Automaton
+              </button>
+            </div>
+          </section>
+
+          <section class="span6 column">
+            <div class="panel">
+              <div class="panel-heading">
+                <div class="section-number">02</div>
+                <div>
+                  <h2>Simulate Automaton</h2>
+                  <p>Uji string dan amati prosesnya.</p>
+                </div>
+              </div>
+
+              <div class="instructions">
+                <p>
+                  Masukkan string untuk diuji setelah automaton berhasil dibuat.
+                  Kamu juga bisa membuat string secara acak.
+                </p>
+
+                <p>
+                  Gunakan tombol simulasi untuk menjalankan, mengulang, atau
+                  memundurkan proses pembacaan.
+                </p>
+              </div>
+
+              <div class="generator-buttons">
+                <button id="generateRandomString" class="btn" disabled>
+                  Random String
+                </button>
+
+                <button
+                  id="generateRandomAcceptableString"
+                  class="btn"
+                  disabled
+                >
+                  Acceptable
+                </button>
+
+                <button
+                  id="generateRandomUnacceptableString"
+                  class="btn"
+                  disabled
+                >
+                  Unacceptable
+                </button>
+              </div>
+
+              <div class="control-group">
+                <label for="inputString">Input String</label>
+                <input
+                  id="inputString"
+                  type="text"
+                  class="input-block-level"
+                  placeholder="Masukkan string untuk diuji..."
+                  disabled
+                  spellcheck="false"
+                />
+              </div>
+
+              <div class="simulation-controls">
+                <button id="startStop" class="btn btn-primary" disabled>
+                  Start
+                </button>
+
+                <button id="inputFirst" class="btn" disabled>
+                  <i class="icon-fast-backward"></i>
+                  Reset
+                </button>
+
+                <button id="inputPrevious" class="btn" disabled>
+                  <i class="icon-backward"></i>
+                  Step Backward
+                </button>
+
+                <button id="inputNext" class="btn" disabled>
+                  <i class="icon-forward"></i>
+                  Read Next
+                </button>
+
+                <button id="inputLast" class="btn" disabled>
+                  <i class="icon-fast-forward"></i>
+                  Read All
+                </button>
+              </div>
+
+              <p id="inputError" class="text-error"></p>
+              <div id="simulationResult" class="simulation-result">
+                <strong id="simulationResultStatus"></strong>
+                <p id="simulationResultMessage"></p>
+              </div>
+
+              <div
+                id="simulationResult"
+                class="simulation-result"
+                style="display: none"
+              >
+                <span id="simulationResultStatus"></span>
+
+                <p id="simulationResultMessage"></p>
+              </div>
+            </div>
+          </section>
         </div>
 
-        <div class="container graph">
-            <h3> &#x2462; Transition graph </h3>
+        <section class="graph-panel">
+          <div class="panel-heading">
+            <div class="section-number">03</div>
+            <div>
+              <h2>Transition Graph</h2>
+              <p>Visualisasi perpindahan antar-state.</p>
+            </div>
+          </div>
 
-            <p>
-                The FSM being simulated is displayed in the form of a transition graph.
-                The nodes representing the current states of the FSM are colored in <span
-                    class="currentState">&nbsp;&nbsp;&nbsp;</span>.
-            </p>
+          <div class="graph-description">
+            Graph akan menampilkan hubungan antar-state, initial state, final
+            state, dan transisi berdasarkan input.
+          </div>
 
-            <div id="automatonGraph"> </div>
-        </div>
+          <div class="graph-legend">
+            <span>
+              <span class="currentState">&nbsp;&nbsp;&nbsp;</span>
+              Current State
+            </span>
+            <span>
+              <span class="nextState">&nbsp;&nbsp;&nbsp;</span>
+              Next State
+            </span>
+            <span>
+              <span class="previousState">&nbsp;&nbsp;&nbsp;</span>
+              Previous State
+            </span>
+          </div>
 
-        <div class="container">
-            <h3> &#x2463; What's next? </h3>
+          <div id="automatonGraph" class="graph">
+            <div class="graph-placeholder">
+              <div class="placeholder-icon">◎</div>
+              <h3>Automaton Graph</h3>
+              <p>Buat automaton untuk menampilkan transition graph.</p>
+            </div>
+          </div>
+        </section>
 
-            <p>
-                This is just the beginning! If you like learning about and playing with FSMs and regexes, check out
-                these other Web apps:
-            <ul>
-                <li>
-                    <a href="https://ivanzuzak.info/noam/webapps/regex_simplifier/">Regular Expressions Gym</a> - A Web
-                    app that simplifies your regular expressions by detecting and removing sub-expressions that generate
-                    the same strings.
-                </li>
-                <li>
-                    <a href="https://ivanzuzak.info/noam/webapps/fsm2regex/">FSM2Regex</a> - A Web app that converts
-                    finite-state machines to regular expressions and regular expressions to finite-state machines.
-                </li>
-                <li>
-                    <a href="https://www.regexper.com/">Regexper</a> - A Web app that displays regular expressions as
-                    railroad diagrams.
-                </li>
-                <li>
-                    <a href="https://mdaines.github.io/grammophone/">Grammophone</a> - A Web app for analyzing and
-                    transforming context-free grammars, e.g. for generating strings from a grammar and computing
-                    SLR/LR/LALR parsing tables.
-                </li>
-                <li>
-                    <a href="https://www.debuggex.com/">Debuggex</a> - A Web app that is a visual regular expression
-                    debugger, tester, and helper.
-                </li>
-            </ul>
-            </p>
-        </div>
+        <section class="information-panel">
+          <div class="panel-heading">
+            <div class="section-number">04</div>
+            <div>
+              <h2>About FSM Simulator</h2>
+              <p>Mengenal fitur aplikasi.</p>
+            </div>
+          </div>
 
-        <div class="container">
-            <h3> &#x2464; Feedback </h3>
+          <p>
+            Finite State Machine (FSM) merupakan model komputasi yang terdiri
+            dari sejumlah state dan transisi. Aplikasi ini membantu pengguna
+            memahami cara kerja automaton melalui visualisasi dan simulasi input
+            string.
+          </p>
+        </section>
+      </main>
 
-            <p>
-                Love the application, hate it, found a bug, or have a feature idea? I'd love to hear about it! Please
-                send your feedback via the <a href="https://github.com/izuzak/noam/issues">noam project issues page on
-                    GitHub</a>.
-            </p>
-        </div>
-    </div>
-
-    <div class="footer">
+      <footer class="app-footer">
         <p>
-            <strong>FSM simulator</strong> is a demo of using <a href="https://github.com/izuzak/noam">noam</a>, a
-            JavaScript library for working with finite-state machines, grammars and regular expressions.
+          <strong>FSM Simulator Modern</strong> menggunakan library
+          <a href="https://github.com/izuzak/noam">Noam</a>,
+          <a href="https://github.com/mdaines/viz.js">Viz.js</a>, dan jQuery.
         </p>
+
         <p>
-            Created by <a href="https://ivanzuzak.info">Ivan Zuzak</a> and <a href="https://vedri.ca">Vedrana
-                Jankovic</a>.
-            Built with <a href="https://github.com/izuzak/noam">Noam</a>, <a
-                href="https://getbootstrap.com">Bootstrap</a>, <a href="https://github.com/mdaines/viz.js">Viz.js</a>,
-            and <a href="https://jquery.com/">jQuery</a>.
-            <br>
-            Code available on <a href="https://github.com/izuzak/noam/tree/master/webapps/fsm_simulator">GitHub</a> and
-            licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License v2.0</a>.
+          Original application created by Ivan Zuzak and Vedrana Jankovic. Based
+          on the original Noam FSM Simulator.
         </p>
+
+        <p>
+          Original source code licensed under
+          <a href="https://www.apache.org/licenses/LICENSE-2.0">
+            Apache License 2.0 </a
+          >.
+        </p>
+      </footer>
     </div>
 
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/1/jquery.min.js"></script>
@@ -261,6 +328,5 @@
     <script src="../assets/viz.js"></script>
     <script src="../../lib/browser/noam.js"></script>
     <script src="scripts/fsm_simulator.js"></script>
-</body>
-
+  </body>
 </html>

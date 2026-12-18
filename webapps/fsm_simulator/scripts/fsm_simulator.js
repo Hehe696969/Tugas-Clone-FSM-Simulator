@@ -1,11 +1,9 @@
 function colorStates(states, cssClass) {
-  if (states === undefined || states === null) {
-    return;
-  }
+  if (states === undefined || states === null) return;
 
   states = getElementsOfStates(states);
 
-  for (var i=0; i<states.length; i++) {
+  for (var i = 0; i < states.length; i++) {
     states[i].children("ellipse").each(function() {
       $(this).attr("class", cssClass);
     });
@@ -14,30 +12,32 @@ function colorStates(states, cssClass) {
 
 function colorDiv(divId, intervals, cssClass) {
   var regex = $("#" + divId).html();
-
   var start = 0;
   var out = "";
 
-  for (var i=0; i<intervals.length; i++) {
+  for (var i = 0; i < intervals.length; i++) {
     out += regex.slice(start, intervals[i][0]);
-    out += '<font class="' + cssClass + '">' + regex.slice(intervals[i][0], intervals[i][1]) + '</font>';
+    out += '<font class="' + cssClass + '">' +
+      regex.slice(intervals[i][0], intervals[i][1]) +
+      '</font>';
     start = intervals[i][1];
   }
 
   out += regex.slice(start);
-
   $("#" + divId).html(out);
 }
 
 function getElementsOfStates(states) {
   var retVal = [];
 
-  for (var i=0; i<states.length; i++) {
-    $("title:contains('" + states[i].toString() + "')").each(function(index, element)  {
-      if ($(this).text() === states[i].toString()) {
-        retVal.push($(this).parent());
+  for (var i = 0; i < states.length; i++) {
+    $("title:contains('" + states[i].toString() + "')").each(
+      function() {
+        if ($(this).text() === states[i].toString()) {
+          retVal.push($(this).parent());
+        }
       }
-    });
+    );
   }
 
   return retVal;
@@ -46,7 +46,7 @@ function getElementsOfStates(states) {
 function reorderCirclesInAcceptingStates(states) {
   var stateElements = getElementsOfStates(states);
 
-  for (var i=0; i<stateElements.length; i++) {
+  for (var i = 0; i < stateElements.length; i++) {
     var e1 = $(stateElements[i].children("ellipse")[0]);
     var e2 = $(stateElements[i].children("ellipse")[1]);
     e1.insertAfter(e2);
@@ -55,10 +55,65 @@ function reorderCirclesInAcceptingStates(states) {
 
 function drawGraph() {
   var dotString = noam.fsm.printDotFormat(automaton);
-  var gvizXml = Viz(dotString, { format: "svg", totalMemory: 100 * 1024 * 1024 });
+
+  var gvizXml = Viz(dotString, {
+    format: "svg",
+    totalMemory: 100 * 1024 * 1024
+  });
+
   $("#automatonGraph").html(gvizXml);
+
   reorderCirclesInAcceptingStates(automaton.acceptingStates);
+
   $("#automatonGraph svg").width($("#automatonGraph").width());
+}
+
+function hideSimulationResult() {
+  $("#simulationResult")
+    .hide()
+    .removeClass("accepted rejected");
+
+  $("#simulationResultStatus")
+    .text("")
+    .removeClass("accepted rejected");
+
+  $("#simulationResultMessage").text("");
+}
+
+function updateSimulationResult() {
+  var accepted = false;
+
+  for (var i = 0; i < currentStates.length; i++) {
+    if (noam.util.contains(
+      automaton.acceptingStates,
+      currentStates[i]
+    )) {
+      accepted = true;
+      break;
+    }
+  }
+
+  $("#simulationResult")
+    .removeClass("accepted rejected")
+    .show();
+
+  if (accepted) {
+    $("#simulationResult").addClass("accepted");
+
+    $("#simulationResultStatus").text("✓ ACCEPTED");
+
+    $("#simulationResultMessage").text(
+      "String diterima karena automaton berakhir pada final state."
+    );
+  } else {
+    $("#simulationResult").addClass("rejected");
+
+    $("#simulationResultStatus").text("✕ REJECTED");
+
+    $("#simulationResultMessage").text(
+      "String ditolak karena automaton tidak berakhir pada final state."
+    );
+  }
 }
 
 function colorize() {
@@ -68,70 +123,105 @@ function colorize() {
   colorStates(currentStates, "currentState");
 }
 
-$("#generateRandomString").click(function(){
+/* RANDOM STRING */
+
+$("#generateRandomString").click(function() {
   if ($("#startStop").text() === "Stop") {
     $("#startStop").click();
   }
 
-  $("#inputString").val(Math.random() >= 0.5 ?
-    noam.fsm.randomStringInLanguage(automaton).join("") :
-    noam.fsm.randomStringNotInLanguage(automaton).join(""));
+  $("#inputString").val(
+    Math.random() >= 0.5
+      ? noam.fsm.randomStringInLanguage(automaton).join("")
+      : noam.fsm.randomStringNotInLanguage(automaton).join("")
+  );
+
   onInputStringChange();
 });
 
-$("#generateRandomAcceptableString").click(function(){
+$("#generateRandomAcceptableString").click(function() {
   if ($("#startStop").text() === "Stop") {
     $("#startStop").click();
   }
 
   var s = noam.fsm.randomStringInLanguage(automaton).join("");
+
   $("#inputString").val(s);
   onInputStringChange();
 });
 
-$("#generateRandomUnacceptableString").click(function(){
+$("#generateRandomUnacceptableString").click(function() {
   if ($("#startStop").text() === "Stop") {
     $("#startStop").click();
   }
 
   var s = noam.fsm.randomStringNotInLanguage(automaton).join("");
+
   $("#inputString").val(s);
   onInputStringChange();
 });
 
+/* START AND STOP */
+
 $("#startStop").click(function() {
   if ($("#startStop").text() === "Start") {
     var r = $("#inputString").val();
-    $("#inputString").parent().html('<div id="inputString" type="text" class="input-div input-block-level monospaceRegex" placeholder="See if this fits"><br></div>');
-    $("#inputString").html(r === "" ? '<br>' : r);
+
+    $("#inputString").parent().html(
+      '<div id="inputString" type="text" ' +
+      'class="input-div input-block-level monospaceRegex">' +
+      '<br></div>'
+    );
+
+    $("#inputString").html(r === "" ? "<br>" : r);
+
     resetAutomaton();
+
     $("#inputString").removeAttr("contenteditable");
+
     $("#inputFirst").attr("disabled", false);
     $("#inputNext").attr("disabled", false);
     $("#inputPrevious").attr("disabled", false);
     $("#inputLast").attr("disabled", false);
+
     $("#startStop").text("Stop");
+
+    if (inputString.length === 0) {
+      updateSimulationResult();
+    }
   } else {
     var r = $("#inputString").text();
-    $("#inputString").parent().html('<input id="inputString" type="text" class="input-block-level monospaceRegex" placeholder="See if this fits">');
+
+    $("#inputString").parent().html(
+      '<input id="inputString" type="text" ' +
+      'class="input-block-level monospaceRegex" ' +
+      'placeholder="Masukkan string untuk diuji...">'
+    );
+
     $("#inputString").keyup(onInputStringChange);
     $("#inputString").change(onInputStringChange);
     $("#inputString").val(r);
-    $("#inputString").attr("contenteditable", "");
+
     $("#inputFirst").attr("disabled", true);
     $("#inputNext").attr("disabled", true);
     $("#inputPrevious").attr("disabled", true);
     $("#inputLast").attr("disabled", true);
+
     $("#startStop").text("Start");
-    $("#inputString").html(($("#inputString").text()));
+
     $("#inputString").focus();
+
+    hideSimulationResult();
   }
 });
+
+/* VALIDATE INPUT STRING */
 
 function onInputStringChange() {
   var chars = $("#inputString").val().split("");
   var isValidInputString = -1;
-  for (var i=0; i<chars.length; i++) {
+
+  for (var i = 0; i < chars.length; i++) {
     if (!noam.util.contains(automaton.alphabet, chars[i])) {
       isValidInputString = i;
       break;
@@ -148,8 +238,15 @@ function onInputStringChange() {
     $("#inputString").parent().removeClass("success");
     $("#inputString").parent().addClass("error");
     $("#inputError").show();
-    $("#inputError").text("Error: input character at position " + i + " is not in FSM alphabet.");
+
+    $("#inputError").text(
+      "Error: input character at position " +
+      isValidInputString +
+      " is not in FSM alphabet."
+    );
   }
+
+  hideSimulationResult();
 }
 
 function colorNextSymbol() {
@@ -160,48 +257,96 @@ function colorNextSymbol() {
   }
 
   if (nextSymbolIndex < inputString.length) {
-    colorDiv("inputString", [[nextSymbolIndex, nextSymbolIndex+1]], "nextSymbol");
+    colorDiv(
+      "inputString",
+      [[nextSymbolIndex, nextSymbolIndex + 1]],
+      "nextSymbol"
+    );
   }
 }
 
+/* RESET AUTOMATON */
+
 function resetAutomaton() {
-  currentStates = noam.fsm.computeEpsilonClosure(automaton, [automaton.initialState]);
+  currentStates = noam.fsm.computeEpsilonClosure(
+    automaton,
+    [automaton.initialState]
+  );
+
   inputString = $("#inputString").text();
   nextSymbolIndex = 0;
+
   colorize();
   colorNextSymbol();
+
+  hideSimulationResult();
 }
 
-$("#inputFirst").click(function(){
+/* RESET BUTTON */
+
+$("#inputFirst").click(function() {
   resetAutomaton();
 });
 
-$("#inputPrevious").click(function(){
+/* STEP BACKWARD */
+
+$("#inputPrevious").click(function() {
   if (nextSymbolIndex > 0) {
-    currentStates = noam.fsm.readString(automaton, inputString.substring(0, nextSymbolIndex-1).split(""));
-    nextSymbolIndex = nextSymbolIndex-1;
+    currentStates = noam.fsm.readString(
+      automaton,
+      inputString.substring(0, nextSymbolIndex - 1).split("")
+    );
+
+    nextSymbolIndex--;
+
     colorize();
     colorNextSymbol();
+
+    hideSimulationResult();
   }
 });
 
-$("#inputNext").click(function(){
+/* READ NEXT */
+
+$("#inputNext").click(function() {
   if (nextSymbolIndex < inputString.length) {
-    currentStates = noam.fsm.makeTransition(automaton, currentStates, inputString[nextSymbolIndex]);
-    nextSymbolIndex += 1;
+    currentStates = noam.fsm.makeTransition(
+      automaton,
+      currentStates,
+      inputString[nextSymbolIndex]
+    );
+
+    nextSymbolIndex++;
+
     colorize();
     colorNextSymbol();
+
+    if (nextSymbolIndex === inputString.length) {
+      updateSimulationResult();
+    }
   }
 });
 
-$("#inputLast").click(function(){
-  while(nextSymbolIndex < inputString.length) {
-    currentStates = noam.fsm.makeTransition(automaton, currentStates, inputString[nextSymbolIndex]);
-    nextSymbolIndex += 1;
-    colorize();
-    colorNextSymbol();
+/* READ ALL */
+
+$("#inputLast").click(function() {
+  while (nextSymbolIndex < inputString.length) {
+    currentStates = noam.fsm.makeTransition(
+      automaton,
+      currentStates,
+      inputString[nextSymbolIndex]
+    );
+
+    nextSymbolIndex++;
   }
+
+  colorize();
+  colorNextSymbol();
+
+  updateSimulationResult();
 });
+
+/* INITIALIZATION */
 
 function initialize() {
   inputStringLeft = null;
@@ -209,6 +354,8 @@ function initialize() {
   inactiveStates = null;
   previousStates = null;
   nextStates = null;
+
+  hideSimulationResult();
 }
 
 var regex = null;
@@ -221,27 +368,40 @@ var previousStates = null;
 var nextStates = null;
 var inputIsRegex = true;
 
-$("#regexinput").click(function(){
+/* INPUT TYPE */
+
+$("#regexinput").click(function() {
   inputIsRegex = true;
 });
 
-$("#fsminput").click(function(){
+$("#fsminput").click(function() {
   inputIsRegex = false;
 });
+
+/* GENERATE REGEX */
 
 $("#generateRegex").click(function() {
   regex = noam.re.string.random(5, "abcd", {});
   regex = noam.re.string.simplify(regex);
+
   $("#regex").val(regex);
   $("#regex").focus();
+
   onRegexOrAutomatonChange();
 });
 
+/* GENERATE AUTOMATON */
+
 function generateAutomaton(fsmType) {
   automaton = noam.fsm.createRandomFsm(fsmType, 4, 3, 3);
-  $("#fsm").val(noam.fsm.serializeFsmToString(automaton));
+
+  $("#fsm").val(
+    noam.fsm.serializeFsmToString(automaton)
+  );
+
   $("#fsm").scrollTop(0);
   $("#fsm").focus();
+
   onRegexOrAutomatonChange();
 }
 
@@ -257,58 +417,89 @@ $("#generateENFA").click(function() {
   generateAutomaton(noam.fsm.enfaType);
 });
 
+/* CREATE AUTOMATON */
+
 $("#createAutomaton").click(function() {
-  if (inputIsRegex) {
-    regex = $("#regex").val();
-    automatonType = $("#automatonType").val();
-    automaton = noam.re.string.toAutomaton(regex);
+  try {
+    if (inputIsRegex) {
+      regex = $("#regex").val();
 
-    if (automatonType === noam.fsm.nfaType) {
-      automaton = noam.fsm.convertEnfaToNfa(automaton);
+      var automatonType = $("#automatonType").val();
+
+      automaton = noam.re.string.toAutomaton(regex);
+
+      if (automatonType === noam.fsm.nfaType) {
+        automaton = noam.fsm.convertEnfaToNfa(automaton);
+      }
+
+      if (automatonType === noam.fsm.dfaType) {
+        automaton = noam.fsm.convertEnfaToNfa(automaton);
+        automaton = noam.fsm.convertNfaToDfa(automaton);
+        automaton = noam.fsm.minimize(automaton);
+        automaton = noam.fsm.convertStatesToNumbers(automaton);
+      }
+    } else {
+      automaton = noam.fsm.parseFsmFromString(
+        $("#fsm").val()
+      );
     }
 
-    if (automatonType === noam.fsm.dfaType) {
-      automaton = noam.fsm.convertEnfaToNfa(automaton);
-      automaton = noam.fsm.convertNfaToDfa(automaton);
-      automaton = noam.fsm.minimize(automaton);
-      automaton = noam.fsm.convertStatesToNumbers(automaton);
-    }
-  } else {
-    automaton = noam.fsm.parseFsmFromString($("#fsm").val());
+    initialize();
+    drawGraph();
+    resetAutomaton();
+
+    $("#generateRandomString").attr("disabled", false);
+    $("#generateRandomAcceptableString").attr("disabled", false);
+    $("#generateRandomUnacceptableString").attr("disabled", false);
+    $("#inputString").attr("disabled", false);
+  } catch (e) {
+    $("#fsmError").text("Error: " + e.message).show();
   }
-
-  initialize();
-  drawGraph();
-  resetAutomaton();
-
-  $("#generateRandomString").attr("disabled", false);
-  $("#generateRandomAcceptableString").attr("disabled", false);
-  $("#generateRandomUnacceptableString").attr("disabled", false);
-  $("#inputString").attr("disabled", false);
 });
+
+/* INPUT CHANGE EVENTS */
 
 $("#regex").change(onRegexOrAutomatonChange);
 $("#regex").keyup(onRegexOrAutomatonChange);
+
 $("#fsm").change(onRegexOrAutomatonChange);
 $("#fsm").keyup(onRegexOrAutomatonChange);
 
+/* VALIDATE AUTOMATON INPUT */
+
 function onRegexOrAutomatonChange() {
-  $("#automatonGraph").html("");
-  $("#inputString").html("<br>");
+  $("#automatonGraph").html(
+    '<div class="graph-placeholder">' +
+    '<div class="placeholder-icon">◎</div>' +
+    '<h3>Automaton Graph</h3>' +
+    '<p>Buat automaton untuk menampilkan transition graph.</p>' +
+    '</div>'
+  );
+
+  hideSimulationResult();
 
   $("#generateRandomString").attr("disabled", true);
   $("#generateRandomAcceptableString").attr("disabled", true);
   $("#generateRandomUnacceptableString").attr("disabled", true);
+
   $("#createAutomaton").attr("disabled", true);
   $("#startStop").attr("disabled", true);
   $("#inputFirst").attr("disabled", true);
   $("#inputNext").attr("disabled", true);
   $("#inputPrevious").attr("disabled", true);
   $("#inputLast").attr("disabled", true);
-  $("#inputString").parent().html('<input id="inputString" type="text" class="input-block-level monospaceRegex" placeholder="See if this fits" disabled>');
+
+  $("#inputString").parent().html(
+    '<input id="inputString" type="text" ' +
+    'class="input-block-level monospaceRegex" ' +
+    'placeholder="Masukkan string untuk diuji..." disabled>'
+  );
+
   $("#inputString").parent().removeClass("success error");
+
   $("#inputString").keyup(onInputStringChange);
   $("#inputString").change(onInputStringChange);
+
   $("#startStop").text("Start");
   $("#inputError").hide();
 
@@ -319,6 +510,8 @@ function onRegexOrAutomatonChange() {
   }
 }
 
+/* VALIDATE FSM */
+
 function validateFsm() {
   var fsm = $("#fsm").val();
 
@@ -328,18 +521,23 @@ function validateFsm() {
   } else {
     try {
       noam.fsm.parseFsmFromString(fsm);
+
       $("#fsm").parent().removeClass("error");
       $("#fsm").parent().addClass("success");
+
       $("#createAutomaton").attr("disabled", false);
       $("#fsmError").hide();
     } catch (e) {
       $("#fsm").parent().removeClass("success");
       $("#fsm").parent().addClass("error");
+
       $("#fsmError").text("Error: " + e.message);
       $("#fsmError").show();
     }
   }
 }
+
+/* VALIDATE REGEX */
 
 function validateRegex() {
   var regex = $("#regex").val();
@@ -350,13 +548,16 @@ function validateRegex() {
   } else {
     try {
       noam.re.string.toTree(regex);
+
       $("#regex").parent().removeClass("error");
       $("#regex").parent().addClass("success");
+
       $("#createAutomaton").attr("disabled", false);
       $("#fsmError").hide();
     } catch (e) {
       $("#regex").parent().removeClass("success");
       $("#regex").parent().addClass("error");
+
       $("#fsmError").text("Error: " + e.message);
       $("#fsmError").show();
     }
